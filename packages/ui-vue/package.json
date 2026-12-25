@@ -1,0 +1,31 @@
+{
+  "name": "@kasidit/ui-vue",
+  "version": "0.2.0",
+  "description": "Buttons, dialogs, menus, tabs and tooltips for Vue 3, tested together with their twin for the other framework",
+  "license": "MIT",
+  "author": "Kasidit Wansudon",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kasidit-wansudon/ui-component-lab.git",
+    "directory": "packages/ui-vue"
+  },
+  "type": "module",
+  "sideEffects": ["*.css"],
+  "exports": {
+    ".": {
+      "types": "./dist/types/packages/ui-vue/src/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./style.css": "./dist/style.css"
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "vite build && vue-tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@floating-ui/dom": "^1.8.1"
+  },
+  "peerDependencies": {
+    "vue": "^3.5.0"
+  }
+}

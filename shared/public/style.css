@@ -1,0 +1,366 @@
+/* Everything is in a layer, so any rule of your own wins, whatever its selector. */
+@layer kl {
+  :root {
+    --color-primary: #2563eb;
+    --color-primary-hover: #1d4ed8;
+    --color-danger: #dc2626;
+    --color-danger-hover: #b91c1c;
+    --color-success: #047857;
+    --color-warning: #92400e;
+    --color-info: #0369a1;
+    --color-text: #1f2937;
+    --color-muted: #4b5563;
+    --color-border: #d1d5db;
+    --color-surface: #ffffff;
+    --color-hover: #f3f4f6;
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+  }
+
+  .kl-button,
+  .kl-close,
+  .kl-tablist button,
+  .kl-menu button {
+    margin: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 2px;
+    }
+    &:disabled,
+    &[aria-disabled='true'] {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+  }
+
+  .kl-dialog,
+  .kl-menu,
+  .kl-tooltip {
+    box-sizing: border-box;
+  }
+
+  /* Button */
+
+  .kl-button {
+    --kl-back: transparent;
+    --kl-back-hover: var(--color-hover);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5em;
+    padding: 0.55em 1em;
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    background: var(--kl-back);
+    color: var(--color-text);
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.25;
+
+    &:hover:not(:disabled, [aria-disabled='true']) {
+      background: var(--kl-back-hover);
+    }
+    &[data-variant='primary'] {
+      --kl-back: var(--color-primary);
+      --kl-back-hover: var(--color-primary-hover);
+      color: #fff;
+    }
+    &[data-variant='danger'] {
+      --kl-back: var(--color-danger);
+      --kl-back-hover: var(--color-danger-hover);
+      color: #fff;
+    }
+    &[data-variant='secondary'] {
+      --kl-back: var(--color-surface);
+      border-color: var(--color-border);
+    }
+    &[data-variant='link'] {
+      --kl-back-hover: transparent;
+      padding-inline: 0;
+      color: var(--color-primary);
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+    &[data-size='xs'] {
+      padding-block: 0.3em;
+      font-size: 0.75rem;
+    }
+    &[data-size='sm'] {
+      padding-block: 0.4em;
+      font-size: 0.8125rem;
+    }
+    &[data-size='lg'] {
+      font-size: 1rem;
+    }
+    &[data-full] {
+      display: flex;
+      width: 100%;
+    }
+  }
+
+  .kl-icon {
+    display: inline-flex;
+  }
+
+  .kl-spinner {
+    width: 1em;
+    height: 1em;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: kl-turn 0.7s linear infinite;
+  }
+
+  .kl-chevron {
+    width: 0.4em;
+    height: 0.4em;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    translate: 0 -25%;
+    rotate: 45deg;
+  }
+
+  /* Badge */
+
+  .kl-badge {
+    --kl-tone: var(--color-muted);
+    display: inline-block;
+    padding: 0.15em 0.65em;
+    border-radius: 1em;
+    background: color-mix(in srgb, var(--kl-tone) 10%, var(--color-surface));
+    color: var(--kl-tone);
+    font-size: 0.75rem;
+    font-weight: 600;
+
+    &[data-variant='success'] {
+      --kl-tone: var(--color-success);
+    }
+    &[data-variant='warning'] {
+      --kl-tone: var(--color-warning);
+    }
+    &[data-variant='error'] {
+      --kl-tone: var(--color-danger-hover);
+    }
+    &[data-variant='info'] {
+      --kl-tone: var(--color-info);
+    }
+  }
+
+  /* Modal and Drawer */
+
+  html:has(.kl-dialog[open]) {
+    overflow: hidden;
+  }
+  html:has(.kl-dialog[open][data-gutter]) {
+    scrollbar-gutter: stable;
+  }
+
+  .kl-dialog {
+    /* No padding: a click on the dialog itself has to mean a click on the backdrop. */
+    padding: 0;
+    border: 0;
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: 0 20px 50px rgb(0 0 0 / 0.25);
+    overscroll-behavior: contain;
+
+    &::backdrop {
+      background: rgb(17 24 39 / 0.5);
+    }
+    &[open] {
+      animation: kl-appear 0.18s ease-out;
+    }
+  }
+
+  .kl-modal {
+    --kl-from: 0 12px;
+    width: min(32rem, calc(100vw - 2rem));
+    max-height: calc(100dvh - 2rem);
+    border-radius: var(--radius-lg);
+  }
+
+  .kl-drawer {
+    --kl-from: 100% 0;
+    width: min(24rem, calc(100vw - 3rem));
+    height: 100dvh;
+    max-height: none;
+    margin: 0 0 0 auto;
+
+    &[data-side='left'] {
+      --kl-from: -100% 0;
+      margin: 0 auto 0 0;
+    }
+  }
+
+  .kl-panel {
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+    outline: none;
+  }
+  .kl-header {
+    display: flex;
+    align-items: start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.25rem 0;
+
+    h2 {
+      margin: 0;
+      font-size: 1.125rem;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+  }
+  .kl-body {
+    flex: 1;
+    padding: 0.75rem 1.25rem 1.25rem;
+  }
+  .kl-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: end;
+    gap: 0.5rem;
+    padding: 0 1.25rem 1.25rem;
+  }
+  .kl-close {
+    flex: none;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: var(--radius-sm);
+
+    &::before {
+      content: '×';
+      content: '×' / '';
+      font-size: 1.5rem;
+      line-height: 1;
+    }
+    &:hover {
+      background: var(--color-hover);
+    }
+  }
+
+  /* Tabs */
+
+  .kl-tablist {
+    position: relative;
+    display: flex;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--color-border);
+
+    button {
+      flex: none;
+      padding: 0.6rem 1rem;
+      color: var(--color-muted);
+      font-size: 0.875rem;
+      font-weight: 500;
+
+      &[aria-selected='true'] {
+        color: var(--color-primary);
+      }
+      &:focus-visible {
+        outline-offset: -2px;
+      }
+    }
+    &::after {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: var(--kl-width, 0);
+      height: 2px;
+      background: var(--color-primary);
+      content: '';
+      translate: var(--kl-x, 0);
+      transition:
+        translate 0.2s,
+        width 0.2s;
+    }
+  }
+  .kl-tabs [role='tabpanel'] {
+    padding-block: 1rem;
+  }
+
+  /* Dropdown and Tooltip */
+
+  .kl-menu,
+  .kl-tooltip {
+    /* Measured in the corner at its full width; float.ts moves it from there. */
+    position: fixed;
+    inset: 0 auto auto 0;
+    width: max-content;
+    max-width: calc(100vw - 16px);
+    margin: 0;
+    border-radius: var(--radius-md);
+    font-size: 0.875rem;
+  }
+
+  .kl-menu {
+    min-width: 10rem;
+    max-height: var(--kl-room);
+    padding: 0.25rem;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.14);
+    outline: none;
+
+    button {
+      display: block;
+      width: 100%;
+      padding: 0.5rem 0.75rem;
+      border-radius: var(--radius-sm);
+      text-align: start;
+
+      &:hover,
+      &:focus-visible {
+        background: var(--color-hover);
+        outline-offset: -2px;
+      }
+      &[data-danger] {
+        color: var(--color-danger-hover);
+      }
+    }
+  }
+
+  .kl-tooltip-anchor {
+    display: inline-flex;
+  }
+  .kl-tooltip {
+    max-width: min(18rem, calc(100vw - 16px));
+    padding: 0.35rem 0.6rem;
+    border: 0;
+    background: #111827;
+    color: #fff;
+    font-size: 0.8125rem;
+  }
+
+  @keyframes kl-turn {
+    to {
+      rotate: 360deg;
+    }
+  }
+  @keyframes kl-appear {
+    from {
+      opacity: 0;
+      translate: var(--kl-from);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .kl-dialog[open] {
+      animation: none;
+    }
+    .kl-tablist::after {
+      transition: none;
+    }
+    .kl-spinner {
+      animation-duration: 3s;
+    }
+  }
+}
