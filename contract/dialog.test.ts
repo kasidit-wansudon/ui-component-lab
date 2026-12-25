@@ -68,7 +68,7 @@ for (const kind of ['Modal', 'Drawer']) {
       for (const [index, close] of ways.entries()) {
         set({ open: true })
         await until(() => expect(openDialogs()).toBe(1))
-        await painted()
+        await Promise.all(document.getAnimations().map(({ finished }) => finished))
         await close()
         await until(() => expect(reasons.length).toBe(index + 1))
         await until(() => expect(openDialogs()).toBe(0))
@@ -181,4 +181,20 @@ test('the content starts fresh every time', async () => {
   await until(() => expect(document.querySelector('#text')).toBeNull())
   set({ open: true })
   await until(() => expect(find<HTMLTextAreaElement>('#text').value).toBe(''))
+})
+
+test('dismissible and the handler may change while the dialog is open', async () => {
+  const asked: string[] = []
+  const { set } = show<State & { busy: boolean }>(
+    ({ open, busy }) => [el('Modal', { open, title: 'Delete?', dismissible: !busy, onClose: () => asked.push(busy ? 'busy' : 'idle') }, 'Text')],
+    { open: true, busy: true },
+  )
+  await until(() => expect(openDialogs()).toBe(1))
+  await press('{Escape}')
+  await painted()
+  expect(asked).toEqual([])
+  set({ busy: false })
+  await expect.element(button('Close')).toBeVisible()
+  await press('{Escape}')
+  await until(() => expect(asked).toEqual(['idle']))
 })

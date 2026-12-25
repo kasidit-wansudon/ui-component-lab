@@ -164,6 +164,7 @@ Native `<dialog>` and popovers do most of the work. These are the gaps that need
 
 - Needs browsers with the popover API, `:has()` and CSS nesting: Chrome and Edge 120, Safari 17.2, Firefox 125 or newer.
 - A reset that is not in a layer, like normalize.css or Tailwind 3, wins too and takes the padding off the buttons. Import it into a layer that comes first.
+- Safari does not focus a button that is clicked with the mouse. A dialog opened that way returns the focus to the page there; opened with the keyboard or from a `Dropdown`, it returns to the button.
 - When the element that opened a dialog is gone afterwards, like a deleted row, the focus falls to the page. Only the application knows a better place.
 - The content of a closed Modal or Drawer is not kept. Keep form values outside if they have to survive.
 - No dark theme, no closing animation, no submenus.
@@ -176,7 +177,7 @@ npm test            # needs an installed Chrome
 npm run typecheck
 ```
 
-The shared tests run twice, once per package, React in `StrictMode`. Then every sample is compared between the two, hydrated from server-rendered HTML and checked with axe. The React half also passes on React 18.3, by hand, not in the normal run. Safari, Firefox and screen readers have not been tested.
+The shared tests run twice, once per package, React in `StrictMode`. Then every sample is compared between the two, hydrated from server-rendered HTML and checked with axe. By hand, not in the normal run, the React half also passes on React 18.3, and everything passes in Playwright's Firefox 162. In its WebKit 27.2 only the tests fail that expect the focus on a clicked button (see Limits). Safari itself, phones and screen readers have not been tested.
 
 To add a component, write it in both packages and add a sample to `contract/parity/parity.test.ts`. The tests fail as long as one of the two is missing.
 

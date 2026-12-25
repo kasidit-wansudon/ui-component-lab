@@ -194,3 +194,11 @@ test('an arrow key on the button while the menu is open moves into it', async ()
   await press('{Escape}')
   expect(isOpen()).toBe(false)
 })
+
+test('the focus comes back to the button even if the click did not put it there, as in Safari', async () => {
+  show(scene)
+  find('button').click()
+  expect(isOpen()).toBe(true)
+  await press('{Escape}')
+  expect(focused()).toBe('Actions')
+})

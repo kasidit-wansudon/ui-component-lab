@@ -26,11 +26,7 @@ export function createTabs(list: HTMLElement, onSelect: (index: number) => void)
   )
 
   function sync() {
-    for (const tab of tabs()) {
-      if (observed.has(tab)) continue // observing twice reports again, without end
-      observed.add(tab)
-      observer.observe(tab)
-    }
+    for (const tab of tabs()) observer.observe(tab) // browsers ignore it for a tab they already observe
     const tab = list.querySelector<HTMLElement>('[aria-selected=true]')
     list.style.setProperty('--kl-x', `${tab?.offsetLeft ?? 0}px`)
     list.style.setProperty('--kl-width', `${tab?.offsetWidth ?? 0}px`)
@@ -38,7 +34,6 @@ export function createTabs(list: HTMLElement, onSelect: (index: number) => void)
 
   // Fonts that load late and labels that change move the tabs without any change of the selection.
   const observer = new ResizeObserver(sync)
-  const observed = new WeakSet<Element>()
   observer.observe(list)
 
   return {

@@ -20,6 +20,7 @@ export function createMenu(button: HTMLButtonElement, menu: HTMLElement, { onTog
 
   function open(focus: 'first' | 'last' | 'menu') {
     if (!menu.matches(':popover-open')) {
+      button.focus() // Safari does not do it on a click, and the focus has to come back here
       menu.showPopover()
       release = float(button, menu, 'bottom-start')
       onToggle(true)

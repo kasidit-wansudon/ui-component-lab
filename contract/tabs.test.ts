@@ -101,5 +101,10 @@ test('the line also follows the size of tabs that were added later', async () =>
   ;(tab('Files').element() as HTMLElement).style.width = '300px'
   await painted()
   const people = tab('People').element() as HTMLElement
-  expect(find('[role=tablist]').style.getPropertyValue('--kl-x')).toBe(`${people.offsetLeft}px`)
+  const list = find('[role=tablist]')
+  expect(list.style.getPropertyValue('--kl-x')).toBe(`${people.offsetLeft}px`)
+
+  const write = vi.spyOn(list.style, 'setProperty')
+  for (let i = 0; i < 5; i++) await painted()
+  expect(write).not.toHaveBeenCalled() // measuring must come to rest
 })
