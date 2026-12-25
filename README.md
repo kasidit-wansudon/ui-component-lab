@@ -1,152 +1,184 @@
 # ui-component-lab
 
-Shared UI component library for Vue 3 and React 18. Built with Storybook 8. Published as separate npm packages for each framework.
+Seven components for React and for Vue 3 that look and behave the same, because the difficult half is written once.
 
-[![Storybook](https://img.shields.io/badge/Storybook-8-pink)](https://storybook.js.org)
-[![Vue](https://img.shields.io/badge/Vue-3-green)](https://vuejs.org)
-[![React](https://img.shields.io/badge/React-18-blue)](https://react.dev)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+![The same invoice list in React and in Vue, with an open menu](docs/lab.png)
 
-## Packages
+Two libraries that promise to be twins drift apart with the first bug that is fixed on one side only. Here two things hold them together:
 
-| Package | Framework | npm |
-|---------|-----------|-----|
-| `@kasidit/ui-vue` | Vue 3 | `npm install @kasidit/ui-vue` |
-| `@kasidit/ui-react` | React 18 | `npm install @kasidit/ui-react` |
+- **The behaviour is shared.** Focus, keys, positions and everything the browser does on its own are plain TypeScript in `shared/`. The React and Vue files only render elements and keep state.
+- **The tests are shared.** Every test in `contract/` is written once and runs in Chrome against both packages. A further one compares the elements that React and Vue make, attribute by attribute.
 
-## Component Catalogue
+| | |
+|---|---|
+| `Button` | primary, secondary, ghost, danger, link; xs to lg; loading |
+| `Badge` | success, warning, error, info, neutral |
+| `Modal`, `Drawer` | on the native `<dialog>` |
+| `Dropdown` | button with a menu, on the native popover |
+| `Tabs` | with a moving line |
+| `Tooltip` | for mouse and keyboard |
 
-| Component | Description |
-|-----------|-------------|
-| `Button` | Primary, secondary, ghost, danger. Sizes: sm, md, lg |
-| `Badge` | Status badge: success, warning, error, info, neutral |
-| `Card` | Container with header, body, footer slots |
-| `Modal` / `Dialog` | Overlay dialog with backdrop |
-| `Drawer` | Side panel (left/right) |
-| `Tabs` | Horizontal tabs with animated indicator |
-| `Accordion` | Collapsible sections |
-| `Avatar` | Image with fallback initials |
-| `Spinner` | Loading spinner (sizes) |
-| `Alert` | Dismissible alert banner |
-| `Tooltip` | Hover tooltip |
-| `Dropdown` | Trigger + floating menu |
-| `Tag` / `Chip` | Removable tag |
-| `ProgressBar` | Horizontal progress indicator |
-| `Skeleton` | Loading skeleton (text, rect, circle) |
-| `EmptyState` | Empty data placeholder with icon + CTA |
+## Install
 
-## Vue 3 Usage
+The packages are not on npm, and npm cannot install a subfolder of a Git repository, so you build the two files yourself. This needs Node 22 or newer.
 
 ```bash
-npm install @kasidit/ui-vue
+git clone https://github.com/kasidit-wansudon/ui-component-lab
+cd ui-component-lab
+npm install
+npm run tarballs
 ```
 
-```vue
-<script setup>
-import { Button, Badge, Modal } from '@kasidit/ui-vue'
-</script>
-
-<template>
-  <Button variant="primary" size="md" :loading="saving" @click="save">
-    Save Changes
-  </Button>
-
-  <Badge variant="success">Active</Badge>
-
-  <Modal v-model:open="showModal" title="Confirm">
-    <p>Are you sure?</p>
-    <template #footer>
-      <Button @click="showModal = false">Cancel</Button>
-      <Button variant="danger" @click="confirm">Delete</Button>
-    </template>
-  </Modal>
-</template>
-```
-
-## React Usage
+Then, in your project, one of:
 
 ```bash
-npm install @kasidit/ui-react
+npm install ../ui-component-lab/kasidit-ui-react-0.2.0.tgz   # React 18 or 19
+npm install ../ui-component-lab/kasidit-ui-vue-0.2.0.tgz     # Vue 3.5
 ```
+
+## React
 
 ```tsx
-import { Button, Badge, Modal } from '@kasidit/ui-react'
+import { useState } from 'react'
+import { Badge, Button, Dropdown, Modal } from '@kasidit/ui-react'
+import '@kasidit/ui-react/style.css'
 
-export function MyComponent() {
+export default function Invoice() {
+  const [confirm, setConfirm] = useState(false)
+  const [deleting, setDeleting] = useState(false)
+
+  async function remove() {
+    setDeleting(true)
+    await new Promise((done) => setTimeout(done, 1000)) // your request
+    setDeleting(false)
+    setConfirm(false)
+  }
+
   return (
     <>
-      <Button variant="primary" size="md" loading={saving} onClick={save}>
-        Save Changes
-      </Button>
-      <Badge variant="success">Active</Badge>
+      <Badge variant="success">Paid</Badge>
+      <Dropdown
+        label="Actions"
+        items={[
+          { id: 'print', label: 'Print' },
+          { id: 'delete', label: 'Delete', danger: true },
+        ]}
+        onSelect={(id) => (id === 'delete' ? setConfirm(true) : window.print())}
+      />
+      <Modal
+        open={confirm}
+        onClose={() => setConfirm(false)}
+        title="Delete the invoice?"
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setConfirm(false)}>Cancel</Button>
+            <Button variant="danger" loading={deleting} onClick={remove}>Delete</Button>
+          </>
+        }
+      >
+        This cannot be undone.
+      </Modal>
     </>
   )
 }
 ```
 
-## Button Props
+## Vue
 
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| `variant` | `'primary'\|'secondary'\|'ghost'\|'danger'\|'link'` | `'primary'` | |
-| `size` | `'xs'\|'sm'\|'md'\|'lg'` | `'md'` | |
-| `loading` | `boolean` | `false` | Spinner + disabled |
-| `disabled` | `boolean` | `false` | |
-| `icon` | `string` | | Icon before label |
-| `iconRight` | `string` | | Icon after label |
-| `full` | `boolean` | `false` | Full width |
+```vue
+<script setup lang="ts">
+import { ref } from 'vue'
+import { Badge, Button, Dropdown, Modal } from '@kasidit/ui-vue'
+import '@kasidit/ui-vue/style.css'
 
-## Design Tokens
+const confirm = ref(false)
+const deleting = ref(false)
+const items = [
+  { id: 'print', label: 'Print' },
+  { id: 'delete', label: 'Delete', danger: true },
+]
 
-```css
-:root {
-  --color-primary: #3B82F6;
-  --color-primary-hover: #2563EB;
-  --color-danger: #EF4444;
-  --color-success: #10B981;
-  --color-warning: #F59E0B;
-  --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
+function choose(id: string) {
+  if (id === 'delete') confirm.value = true
+  else window.print()
 }
+
+async function remove() {
+  deleting.value = true
+  await new Promise((done) => setTimeout(done, 1000)) // your request
+  deleting.value = confirm.value = false
+}
+</script>
+
+<template>
+  <Badge variant="success">Paid</Badge>
+  <Dropdown label="Actions" :items="items" @select="choose" />
+  <Modal v-model:open="confirm" title="Delete the invoice?">
+    This cannot be undone.
+    <template #footer>
+      <Button variant="secondary" @click="confirm = false">Cancel</Button>
+      <Button variant="danger" :loading="deleting" @click="remove">Delete</Button>
+    </template>
+  </Modal>
+</template>
 ```
 
-## Project Structure
+`npm run dev` in this repository opens a larger example with both versions side by side. Its sources are in `lab/`.
 
-```
-ui-component-lab/
-├── packages/
-│   ├── ui-vue/
-│   │   ├── src/
-│   │   │   ├── components/
-│   │   │   └── index.ts
-│   │   └── package.json
-│   └── ui-react/
-│       ├── src/
-│       │   ├── components/
-│       │   └── index.ts
-│       └── package.json
-├── .storybook/
-│   ├── main.ts
-│   └── preview.ts
-└── shared/
-    └── tokens.css
-```
+## Props
 
-## Contributing: Add a Component
+What is `ReactNode` in React is a slot of the same name in Vue. Other attributes go to the element: the button, the dialog, the outer `div` of the tabs.
+
+| | | |
+|---|---|---|
+| `Button` | `variant`, `size`, `full` | `'primary'`, `'md'`, `false` |
+| | `loading` | Shows a spinner and ignores clicks and form submits. It is not `disabled`, because a button that gets disabled loses the focus. |
+| | `icon`, `iconRight` | Node or slot |
+| `Badge` | `variant` | `'neutral'` |
+| `Modal`, `Drawer` | `open`, `title`, `footer` | `title` is required: it names the dialog for screen readers. |
+| | `onClose(reason)` / `@close` | `'escape'`, `'backdrop'` or `'button'`. The dialog stays open until you change `open`. |
+| | `dismissible` | `true`. With `false` only your own buttons close it. |
+| | `closeLabel` | `'Close'` |
+| | `data-autofocus` | On an element inside: it gets the focus first. |
+| `Drawer` | `side` | `'right'` |
+| `Dropdown` | `label`, `items`, `onSelect(id)` / `@select` | Items are `{ id, label, disabled?, danger? }`. `variant` and `size` as for `Button`. |
+| `Tabs` | `label`, `items` | Items are `{ id, label, disabled? }`. The content is `content` of the item in React, the slot `#id` in Vue. |
+| | `value`, `defaultValue`, `onChange(id)` / `v-model` | Without `value` the component remembers the tab. |
+| `Tooltip` | `text` | Around one element that can have the focus |
+
+Colours and corners are CSS variables on `:root` (`--color-primary`, `--radius-md`; the list is at the top of `style.css`). All styles are in a cascade layer, so any rule of your own wins without `!important`.
+
+## What the shared part takes care of
+
+Native `<dialog>` and popovers do most of the work. These are the gaps that needed code, each with a test:
+
+- Chrome closes a dialog at the second Escape in a row, even if the application said no.
+- Marking text in a field and letting go of the mouse outside counts as a click on the backdrop.
+- Cancelling a file chooser inside a dialog sends the dialog a `cancel` event.
+- A dialog that a parent removes while it is open leaves the focus nowhere.
+- A menu that was opened by a button closes and opens again when the button is pressed a second time.
+- A dialog opened from a menu has to return the focus to the menu's button, not to the item that is gone.
+- Escape on a tooltip or menu inside a dialog must not close the dialog as well.
+
+## Limits
+
+- Needs browsers with the popover API, `:has()` and CSS nesting: Chrome and Edge 120, Safari 17.2, Firefox 125 or newer.
+- When the element that opened a dialog is gone afterwards, like a deleted row, the focus falls to the page. Only the application knows a better place.
+- The content of a closed Modal or Drawer is not kept. Keep form values outside if they have to survive.
+- No dark theme, no closing animation, no submenus.
+- There is no Accordion on purpose: `<details name="group">` does it without a library. Things that are a few lines of CSS, like cards or skeletons, are not here either.
+
+## Tests
 
 ```bash
-# Scaffold new component (both frameworks)
-npm run generate:component MyButton
-# Creates: packages/ui-vue/src/components/MyButton/
-#          packages/ui-react/src/components/MyButton/
+npm test            # needs an installed Chrome
+npm run typecheck
 ```
 
-## Related Projects
+The shared tests run twice, once per package. Then every sample is compared between the two, hydrated from server-rendered HTML and checked with axe. The React half also passes on React 18.3, by hand, not in the normal run. Safari, Firefox and screen readers have not been tested.
 
-- [vue3-admin-kit](https://github.com/kasidit-wansudon/vue3-admin-kit)
-- [react-dashboard-kit](https://github.com/kasidit-wansudon/react-dashboard-kit)
+To add a component, write it in both packages and add a sample to `contract/parity/parity.test.ts`. The tests fail as long as one of the two is missing.
 
 ## License
 
-MIT
+[MIT](LICENSE)
