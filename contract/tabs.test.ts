@@ -80,6 +80,11 @@ test('the line stays under the selected tab, also when the tabs change their siz
   await painted() // the observer always reports once at the start
   expect(line()).toEqual(expected())
   const before = line()
+  await tab('People').click()
+  const people = tab('People').element() as HTMLElement
+  expect(line()).toEqual([`${people.offsetLeft}px`, `${people.offsetWidth}px`])
+  await tab('Files').click()
+  expect(line()).toEqual(before)
   ;(tab('Overview').element() as HTMLElement).style.width = '300px'
   await painted()
   expect(line()).not.toEqual(before)

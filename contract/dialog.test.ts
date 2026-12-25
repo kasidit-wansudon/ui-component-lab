@@ -91,7 +91,7 @@ for (const kind of ['Modal', 'Drawer']) {
   })
 }
 
-test('a parent that says no is respected, also at the second Escape in a row', async () => {
+test('a parent that says no is respected, also when the browser closes without asking', async () => {
   const asked = vi.fn()
   show<State>(({ open }) => [el('Modal', { open, title: 'Unsaved changes', onClose: asked }, 'Text')], { open: true })
   await until(() => expect(openDialogs()).toBe(1))
@@ -102,6 +102,11 @@ test('a parent that says no is respected, also at the second Escape in a row', a
     expect(openDialogs()).toBe(1)
     expect(find('dialog').matches(':modal')).toBe(true)
   }
+  // What Chrome does by itself when Escape is pressed again without a click in between. Test drivers
+  // count as clicks, so it is not certain that the keys above got that far.
+  find<HTMLDialogElement>('dialog').close()
+  await until(() => expect(asked).toHaveBeenCalledTimes(5))
+  expect(find('dialog').matches(':modal')).toBe(true)
 })
 
 test('marking text and letting go outside does not close', async () => {
