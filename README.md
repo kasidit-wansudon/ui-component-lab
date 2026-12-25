@@ -173,7 +173,7 @@ Native `<dialog>` and popovers do most of the work. These are the gaps that need
 ## Tests
 
 ```bash
-npm test            # needs an installed Chrome
+npm test            # needs Chrome or Chromium (CHROME_PATH=/path/to/chrome names one)
 npm run typecheck
 ```
 

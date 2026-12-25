@@ -1,13 +1,26 @@
+import { existsSync } from 'node:fs'
 import vue from '@vitejs/plugin-vue'
 import { playwright } from '@vitest/browser-playwright'
+import { chromium } from 'playwright'
 import { defineConfig } from 'vitest/config'
+
+// The browser at CHROME_PATH, else an installed Chrome or Chromium, else the Chromium of Playwright
+const executablePath = process.env.CHROME_PATH || [
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  '/Applications/Chromium.app/Contents/MacOS/Chromium',
+  '/opt/google/chrome/chrome',
+  '/usr/bin/chromium',
+  ...[process.env.LOCALAPPDATA, process.env.PROGRAMFILES, process.env['PROGRAMFILES(X86)']].map((folder) => `${folder}/Google/Chrome/Application/chrome.exe`),
+  chromium.executablePath(),
+].find((path) => existsSync(path))
+if (!executablePath) throw new Error('No Chrome or Chromium found. Name one: CHROME_PATH=/path/to/chrome npm test')
 
 // Dialogs, popovers and focus are the work of the browser, so there is nothing to test without one.
 const browser = () => ({
   enabled: true,
   headless: true,
   screenshotFailures: false,
-  provider: playwright({ launchOptions: { channel: 'chrome' } }),
+  provider: playwright({ launchOptions: { executablePath } }),
   instances: [{ browser: 'chromium' as const, viewport: { width: 800, height: 600 } }],
 })
 const project = (name: string, include: string[], framework = `./contract/${name}.ts`) => ({
