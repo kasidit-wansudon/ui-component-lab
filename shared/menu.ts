@@ -19,9 +19,11 @@ export function createMenu(button: HTMLButtonElement, menu: HTMLElement, { onTog
   const items = () => [...menu.querySelectorAll<HTMLElement>('[role=menuitem]')]
 
   function open(focus: 'first' | 'last' | 'menu') {
-    menu.showPopover()
-    release = float(button, menu, 'bottom-start')
-    onToggle(true)
+    if (!menu.matches(':popover-open')) {
+      menu.showPopover()
+      release = float(button, menu, 'bottom-start')
+      onToggle(true)
+    }
     const target = focus === 'menu' ? menu : items().at(focus === 'first' ? 0 : -1)
     target?.focus({ preventScroll: true })
   }
@@ -119,8 +121,10 @@ export function createMenu(button: HTMLButtonElement, menu: HTMLElement, { onTog
     destroy() {
       listening.abort()
       observer.disconnect()
-      release?.()
-      if (menu.isConnected && menu.matches(':popover-open')) menu.hidePopover()
+      if (!release) return
+      release()
+      if (menu.matches(':popover-open')) menu.hidePopover()
+      onToggle(false)
     },
   }
 }

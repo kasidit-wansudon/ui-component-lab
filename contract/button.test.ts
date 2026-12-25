@@ -57,3 +57,9 @@ test('icons are not part of the name', async () => {
   await expect.element(button('Next')).toBeVisible()
   expect(find('button').textContent).toBe('★Next→')
 })
+
+test('aria attributes of your own are kept', async () => {
+  show(() => [el('Button', { 'aria-disabled': 'true', 'aria-busy': 'true' }, 'Save')])
+  expect(find('button').ariaDisabled).toBe('true')
+  expect(find('button').ariaBusy).toBe('true')
+})

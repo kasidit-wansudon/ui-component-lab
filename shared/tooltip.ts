@@ -8,15 +8,26 @@ let current: (() => void) | undefined
 
 /** `wrapper` holds the described element first and the tooltip after it. */
 export function createTooltip(wrapper: HTMLElement, tip: HTMLElement) {
-  const target = wrapper.firstElementChild === tip ? null : wrapper.firstElementChild
+  let target: Element | null = null
   const listening = new AbortController()
   const { signal } = listening
   let timer: number | undefined
   let release: (() => void) | undefined
 
-  // Added to a description that is there already, for example an error message of a field.
-  const described = target?.getAttribute('aria-describedby')
-  target?.setAttribute('aria-describedby', described ? `${described} ${tip.id}` : tip.id)
+  const descriptions = () => target?.getAttribute('aria-describedby')?.split(/\s+/).filter(Boolean) ?? []
+
+  /** Added to a description that is there already, for example an error message of a field. */
+  function describe() {
+    const first = wrapper.firstElementChild === tip ? null : wrapper.firstElementChild
+    if (first !== target) hide()
+    target = first
+    if (!descriptions().includes(tip.id)) target?.setAttribute('aria-describedby', [...descriptions(), tip.id].join(' '))
+  }
+
+  // The component inside may exchange its element or its description without telling anybody.
+  const observer = new MutationObserver(describe)
+  observer.observe(wrapper, { childList: true, subtree: true, attributeFilter: ['aria-describedby'] })
+  describe()
 
   function hide() {
     clearTimeout(timer)
@@ -60,8 +71,10 @@ export function createTooltip(wrapper: HTMLElement, tip: HTMLElement) {
   return {
     destroy() {
       listening.abort()
+      observer.disconnect()
       hide()
-      if (described) target?.setAttribute('aria-describedby', described)
+      const others = descriptions().filter((id) => id !== tip.id)
+      if (others.length) target?.setAttribute('aria-describedby', others.join(' '))
       else target?.removeAttribute('aria-describedby')
     },
   }

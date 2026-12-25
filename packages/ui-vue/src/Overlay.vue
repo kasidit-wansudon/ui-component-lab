@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, useId, useTemplateRef, watch } from 'vue'
+import { useId, useTemplateRef, watch } from 'vue'
 import { createDialog } from '../../../shared/dialog'
 import type { CloseReason } from '../../../shared/types'
+import { whileOnPage } from './whileOnPage'
 
 const {
   open,
@@ -12,21 +13,25 @@ const emit = defineEmits<{ ask: [reason: CloseReason] }>()
 
 const dialog = useTemplateRef('dialog')
 const titleId = useId()
-let control: ReturnType<typeof createDialog>
+let control: ReturnType<typeof createDialog> | undefined
 
-onMounted(() => {
-  control = createDialog(dialog.value!, {
+whileOnPage(() => {
+  const created = createDialog(dialog.value!, {
     dismissible: () => dismissible,
     onAsk: (reason) => emit('ask', reason),
   })
-  control.sync(open)
+  created.sync(open)
+  control = created
+  return () => {
+    control = undefined
+    created.destroy()
+  }
 })
 watch(
   () => open,
-  (now) => control.sync(now),
+  (now) => control?.sync(now),
   { flush: 'post' },
 )
-onBeforeUnmount(() => control.destroy())
 </script>
 
 <template>

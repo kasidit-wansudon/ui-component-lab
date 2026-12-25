@@ -3,18 +3,20 @@ import type { CloseReason } from '../../../shared/types'
 import Overlay from './Overlay.vue'
 
 const { dismissible = true } = defineProps<{
+  /** `v-model:open` closes it at once. With `:open` and `@close` you decide. */
+  open: boolean
   title: string
   /** With false only your own buttons close it. */
   dismissible?: boolean
   closeLabel?: string
 }>()
-const open = defineModel<boolean>('open', { required: true })
-const emit = defineEmits<{ close: [reason: CloseReason] }>()
+// Not defineModel: that would close the dialog by itself when the parent only listens to `close`.
+const emit = defineEmits<{ close: [reason: CloseReason]; 'update:open': [open: boolean] }>()
 defineSlots<{ default?(): unknown; title?(): unknown; footer?(): unknown }>()
 
 function ask(reason: CloseReason) {
   emit('close', reason)
-  open.value = false
+  emit('update:open', false)
 }
 </script>
 

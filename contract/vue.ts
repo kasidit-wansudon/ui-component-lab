@@ -17,8 +17,6 @@ function render(child: Child): VNodeChild {
     const model = onChange ? { modelValue: start, 'onUpdate:modelValue': onChange } : start ? { modelValue: start } : {}
     return h(kit.Tabs as Component, { ...rest, ...model }, many(slots))
   }
-  // The page decides in onClose; v-model:open only has to exist for the page to stay in charge.
-  if ('open' in props) props['onUpdate:open'] = () => {}
   return h(kit[is] as Component, props, many({ ...slots, ...(children.length ? { default: children } : {}) }))
 }
 const many = (slots: Record<string, Child[]>) =>

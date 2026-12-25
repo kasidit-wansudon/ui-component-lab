@@ -136,7 +136,7 @@ What is `ReactNode` in React is a slot of the same name in Vue. Other attributes
 | | `icon`, `iconRight` | Node or slot |
 | `Badge` | `variant` | `'neutral'` |
 | `Modal`, `Drawer` | `open`, `title`, `footer` | `title` is required: it names the dialog for screen readers. |
-| | `onClose(reason)` / `@close` | `'escape'`, `'backdrop'` or `'button'`. The dialog stays open until you change `open`. |
+| | `onClose(reason)` / `@close` | `'escape'`, `'backdrop'` or `'button'`. The dialog stays open until you change `open`. In Vue `v-model:open` changes it at once; take `:open` and `@close` to decide yourself. |
 | | `dismissible` | `true`. With `false` only your own buttons close it. |
 | | `closeLabel` | `'Close'` |
 | | `data-autofocus` | On an element inside: it gets the focus first. |
@@ -146,7 +146,7 @@ What is `ReactNode` in React is a slot of the same name in Vue. Other attributes
 | | `value`, `defaultValue`, `onChange(id)` / `v-model` | Without `value` the component remembers the tab. |
 | `Tooltip` | `text` | Around one element that can have the focus |
 
-Colours and corners are CSS variables on `:root` (`--color-primary`, `--radius-md`; the list is at the top of `style.css`). All styles are in a cascade layer, so any rule of your own wins without `!important`.
+Colours and corners are CSS variables on `:root` (`--color-primary`, `--radius-md`; the list is at the top of `style.css`). All styles are in a cascade layer, so any rule outside a layer wins without `!important`.
 
 ## What the shared part takes care of
 
@@ -163,6 +163,7 @@ Native `<dialog>` and popovers do most of the work. These are the gaps that need
 ## Limits
 
 - Needs browsers with the popover API, `:has()` and CSS nesting: Chrome and Edge 120, Safari 17.2, Firefox 125 or newer.
+- A reset that is not in a layer, like normalize.css or Tailwind 3, wins too and takes the padding off the buttons. Import it into a layer that comes first.
 - When the element that opened a dialog is gone afterwards, like a deleted row, the focus falls to the page. Only the application knows a better place.
 - The content of a closed Modal or Drawer is not kept. Keep form values outside if they have to survive.
 - No dark theme, no closing animation, no submenus.
@@ -175,7 +176,7 @@ npm test            # needs an installed Chrome
 npm run typecheck
 ```
 
-The shared tests run twice, once per package. Then every sample is compared between the two, hydrated from server-rendered HTML and checked with axe. The React half also passes on React 18.3, by hand, not in the normal run. Safari, Firefox and screen readers have not been tested.
+The shared tests run twice, once per package, React in `StrictMode`. Then every sample is compared between the two, hydrated from server-rendered HTML and checked with axe. The React half also passes on React 18.3, by hand, not in the normal run. Safari, Firefox and screen readers have not been tested.
 
 To add a component, write it in both packages and add a sample to `contract/parity/parity.test.ts`. The tests fail as long as one of the two is missing.
 

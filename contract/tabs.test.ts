@@ -90,3 +90,16 @@ test('the line stays under the selected tab, also when the tabs change their siz
   expect(line()).not.toEqual(before)
   expect(line()).toEqual(expected())
 })
+
+test('the line also follows the size of tabs that were added later', async () => {
+  const { set } = show<{ items: typeof items }>(
+    ({ items }) => [el('Tabs', { label: 'Project', items, value: 'people', onChange: () => {}, ...contents })],
+    { items: items.filter(({ id }) => id === 'people') },
+  )
+  set({ items })
+  await painted()
+  ;(tab('Files').element() as HTMLElement).style.width = '300px'
+  await painted()
+  const people = tab('People').element() as HTMLElement
+  expect(find('[role=tablist]').style.getPropertyValue('--kl-x')).toBe(`${people.offsetLeft}px`)
+})

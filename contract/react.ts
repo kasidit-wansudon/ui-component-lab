@@ -1,4 +1,4 @@
-import { createElement, useState, type ElementType, type ReactNode } from 'react'
+import { createElement, StrictMode, useState, type ElementType, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import { createRoot, hydrateRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server.browser'
@@ -36,8 +36,10 @@ const react: Framework = {
   components: Object.keys(kit),
   mount(scene, initial, container, hydrate) {
     const { Page, set } = page(scene, initial)
-    const root = hydrate ? hydrateRoot(container, createElement(Page)) : createRoot(container)
-    if (!hydrate) flushSync(() => root.render(createElement(Page)))
+    // Strict, because that starts, stops and starts every effect
+    const strict = createElement(StrictMode, null, createElement(Page))
+    const root = hydrate ? hydrateRoot(container, strict) : createRoot(container)
+    if (!hydrate) flushSync(() => root.render(strict))
     return { root: container, set, unmount: () => flushSync(() => root.unmount()) }
   },
   toHtml: async (scene, initial) => renderToString(createElement(page(scene, initial).Page)),

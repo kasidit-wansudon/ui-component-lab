@@ -176,3 +176,21 @@ test('inside a dialog Escape closes the menu first, and a dialog opened from a m
   await until(() => expect(dialogs()).toBe(1))
   expect(focused()).toBe('Actions')
 })
+
+test('attributes go to the button, an id of your own as well', async () => {
+  show(() => [el('Dropdown', { label: 'Actions', items, id: 'mine', 'data-test': 'x', full: true })])
+  const trigger = find('#mine')
+  expect(trigger.localName).toBe('button')
+  expect(trigger.dataset).toMatchObject({ test: 'x', full: '' })
+  expect(find('[role=menu]').getAttribute('aria-labelledby')).toBe('mine')
+})
+
+test('an arrow key on the button while the menu is open moves into it', async () => {
+  show(scene)
+  await button('Actions').click()
+  find('button').focus()
+  await press('{ArrowDown}')
+  expect(focused()).toBe('Edit')
+  await press('{Escape}')
+  expect(isOpen()).toBe(false)
+})

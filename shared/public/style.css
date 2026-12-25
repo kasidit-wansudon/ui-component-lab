@@ -1,4 +1,4 @@
-/* Everything is in a layer, so any rule of your own wins, whatever its selector. */
+/* Everything is in a layer, so any rule outside of a layer wins, whatever its selector. */
 @layer kl {
   :root {
     --color-primary: #2563eb;

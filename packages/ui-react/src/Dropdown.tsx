@@ -10,12 +10,13 @@ export interface DropdownProps extends Omit<ButtonProps, 'onSelect' | 'onClick' 
   onSelect?: (id: string) => void
 }
 
-export function Dropdown({ label, items, onSelect, variant = 'secondary', ...rest }: DropdownProps) {
+export function Dropdown({ label, items, onSelect, variant = 'secondary', id, ...rest }: DropdownProps) {
   const button = useRef<HTMLButtonElement>(null)
   const menu = useRef<HTMLDivElement>(null)
   const latest = useRef(onSelect)
   const [open, setOpen] = useState(false)
-  const id = useId()
+  const base = useId()
+  const buttonId = id ?? `${base}-button`
 
   useDomEffect(() => {
     latest.current = onSelect
@@ -33,23 +34,23 @@ export function Dropdown({ label, items, onSelect, variant = 'secondary', ...res
       <Button
         {...rest}
         ref={button}
-        id={`${id}-button`}
+        id={buttonId}
         variant={variant}
         iconRight={<span className="kl-chevron" />}
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-controls={`${id}-menu`}
+        aria-controls={`${base}-menu`}
       >
         {label}
       </Button>
       <div
         ref={menu}
-        id={`${id}-menu`}
+        id={`${base}-menu`}
         className="kl-menu"
         role="menu"
         popover="auto"
         tabIndex={-1}
-        aria-labelledby={`${id}-button`}
+        aria-labelledby={buttonId}
       >
         {items.map((item) => (
           <button

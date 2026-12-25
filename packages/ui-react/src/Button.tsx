@@ -31,8 +31,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       data-variant={variant}
       data-size={size}
       data-full={full ? '' : undefined}
-      aria-busy={loading || undefined}
-      aria-disabled={loading || undefined}
+      aria-busy={loading || rest['aria-busy']}
+      aria-disabled={loading || rest['aria-disabled']}
       onClick={handleClick}
     >
       {loading ? <span className="kl-spinner" /> : icon ? <span className="kl-icon" aria-hidden="true">{icon}</span> : null}
